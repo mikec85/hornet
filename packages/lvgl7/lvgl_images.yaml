@@ -1,0 +1,57 @@
+
+button:
+
+  - platform: template
+    name: "Driveway image refresh"
+    on_press:
+      - component.update: driveway_image
+
+  - platform: template
+    name: "Frontdoor image refresh"
+    on_press:
+      - component.update: frontdoor_image
+
+  - platform: template
+    name: "Driveway Page"
+    on_press:
+      - lvgl.page.show: driveway_page
+
+  - platform: template
+    name: "Frontdoor Page"
+    on_press:
+      - lvgl.page.show: frontdoor_page
+
+  - platform: template
+    name: "Main Page"
+    on_press:
+      - lvgl.page.show: main_page
+      
+#online_image:
+image:
+  - platform: online_image
+    url: http://192.168.1.220/cgi-bin/api.cgi?cmd=Snap&user=admin&password=Paxton911&channel=0&rs=adf234j0jkdf&width=640&height=360 # Dynamic picture 
+    id: driveway_image
+    type: RGB565
+    format: JPEG
+    transparency: alpha_channel
+    #resize: 800x480
+    #update_interval: 10s
+    on_download_finished:
+      - logger.log: "Download concluded waiting LVGL display." # Only for test if donwload is running.
+      - lvgl.image.update:
+          id: driveway_img
+          src: driveway_image
+
+  - platform: online_image
+    url: http://192.168.1.222/cgi-bin/api.cgi?cmd=Snap&user=admin&password=Paxton911&channel=0&rs=adf234j0jkdf&width=640&height=480 # Dynamic picture 
+    id: frontdoor_image
+    type: RGB565
+    format: JPEG
+    transparency: alpha_channel
+    #resize: 800x480
+    #update_interval: 10s
+    on_download_finished:
+      - logger.log: "Download concluded waiting LVGL display." # Only for test if donwload is running.
+      - lvgl.image.update:
+          id: frontdoor_img
+          src: frontdoor_image
