@@ -1,1 +1,128 @@
 
+# >>> LVGL Designer - generated from the canvas. >>>
+# This block is regenerated from the canvas - edits here are not preserved.
+font:
+  - file:
+      url: "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf"
+      type: web
+    id: mdi_icons_37
+    size: 37
+    glyphs: [
+      "\U000F18D6",  # Sun Thermometer
+    ]
+  - file:
+      url: "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf"
+      type: web
+    id: mdi_icons_40
+    size: 40
+    glyphs: [
+      "\U000F0498",  # Shield
+    ]
+  - file:
+      url: "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf"
+      type: web
+    id: mdi_icons_45
+    size: 45
+    glyphs: [
+      "\U000F081A",  # Door
+    ]
+  - file:
+      url: "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf"
+      type: web
+    id: mdi_icons_46
+    size: 46
+    glyphs: [
+      "\U000F07AE",  # CCTV Camera
+    ]
+
+lvgl:
+  pages:
+    - id: frontdoor_page
+      bg_color: 0x111827
+      pad_all: 0
+      scrollbar_mode: "OFF"
+      widgets:
+        - image:
+            id: frontdoor_img
+            x: 80
+            y: 10
+            src: frontdoor_image
+
+        - obj:
+            id: SidePanel
+            x: 0
+            y: 0
+            width: 80
+            height: 590
+            bg_color: 0x070E1B
+            bg_opa: 95%
+            border_width: 1
+            border_color: 0x162038
+            border_opa: 50%
+            radius: 8
+            outline_opa: 100%
+            pad_all: 0
+            widgets:
+              - label:
+                  id: lv_home_btn
+                  x: 0
+                  y: 0
+                  width: 79
+                  height: 60
+                  align: TOP_MID
+                  text: "\uF015"
+                  text_font: montserrat_48
+                  text_align: CENTER
+                  text_color: 0x8E9FB8
+              - label:
+                  id: lv_security_btn
+                  x: 0
+                  y: 60
+                  width: 79
+                  height: 60
+                  text: "\U000F0498"
+                  text_font: mdi_icons_40
+                  text_align: CENTER
+                  text_color: 0x8E9FB8
+              - label:
+                  id: lv_camera_btn
+                  x: 0
+                  y: 256
+                  width: 79
+                  height: 90
+                  text: "\U000F07AE"
+                  text_font: mdi_icons_46
+                  text_align: CENTER
+                  text_color: 0x8E9FB8
+              - label:
+                  id: lv_camera_btn_door
+                  x: 0
+                  y: 354
+                  width: 79
+                  height: 75
+                  text: "\U000F081A"
+                  text_font: mdi_icons_45
+                  text_align: CENTER
+                  text_color: 0x8E9FB8
+              - label:
+                  id: lv_setting_btn
+                  x: 0
+                  y: 0
+                  width: 79
+                  height: 70
+                  align: BOTTOM_MID
+                  text: "\uF013"
+                  text_font: montserrat_34
+                  text_align: CENTER
+                  text_color: 0x8E9FB8
+              - label:
+                  id: lv_sauna_btn
+                  x: 0
+                  y: 440
+                  width: 79
+                  height: 55
+                  text: "\U000F18D6"
+                  text_font: mdi_icons_37
+                  text_align: CENTER
+                  text_color: 0x8E9FB8
+# <<< end LVGL Designer block <<<
