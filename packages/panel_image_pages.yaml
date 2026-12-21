@@ -29,7 +29,7 @@ button:
 #online_image:
 image:
   - platform: online_image
-    url: http://192.168.1.220/cgi-bin/api.cgi?cmd=Snap&user=admin&password=Paxton911&channel=0&rs=adf234j0jkdf&width=640&height=360 # Dynamic picture 
+    url:  # Dynamic picture 
     id: driveway_image
     type: RGB565
     format: JPEG
@@ -43,7 +43,7 @@ image:
           src: driveway_image
 
   - platform: online_image
-    url: http://192.168.1.222/cgi-bin/api.cgi?cmd=Snap&user=admin&password=Paxton911&channel=0&rs=adf234j0jkdf&width=640&height=480 # Dynamic picture 
+    url:  # Dynamic picture 
     id: frontdoor_image
     type: RGB565
     format: JPEG
