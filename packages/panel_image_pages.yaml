@@ -33,7 +33,7 @@ image:
     id: driveway_image
     type: RGB565
     format: JPEG
-    transparency: alpha_channel
+    transparency: opaque
     #resize: 800x480
     #update_interval: 10s
     on_download_finished:
@@ -47,7 +47,7 @@ image:
     id: frontdoor_image
     type: RGB565
     format: JPEG
-    transparency: alpha_channel
+    transparency: opaque
     #resize: 800x480
     #update_interval: 10s
     on_download_finished:
