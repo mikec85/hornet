@@ -348,7 +348,22 @@ lvgl:
               on_click:
                 - logger.log: "Suana Page"
                 - lvgl.page.show: sauna_page
-                    
+        - button:
+              id: propane_pg
+              x: 698
+              y: 390
+              width: 100
+              height: 90
+              styles: main_btn_style
+              widgets:
+                - label:
+                    align: CENTER
+                    text: 'Propane'
+                    styles: my_text_style
+              on_click:
+                - logger.log: "Propane Page"
+                - lvgl.page.show: propane_page
+            
         - button:
               id: restart_button_lvgl
               x: 780
