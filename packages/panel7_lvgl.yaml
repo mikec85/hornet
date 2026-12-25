@@ -354,7 +354,7 @@ lvgl:
               y: 390
               width: 100
               height: 90
-              styles: main_btn_style
+              #styles: main_btn_style
               widgets:
                 - label:
                     align: CENTER
