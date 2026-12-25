@@ -354,12 +354,17 @@ lvgl:
               y: 390
               width: 100
               height: 90
+              bg_color: my_blue
+              shadow_color: 0
+              shadow_opa: 50%
+              shadow_width: 10
+              shadow_spread: 3
               #styles: main_btn_style
               widgets:
                 - label:
                     align: CENTER
                     text: 'Propane'
-                    styles: my_button_style
+                    styles: my_text_style
               on_click:
                 - logger.log: "Propane Page"
                 - lvgl.page.show: propane_page
