@@ -1,12 +1,4 @@
 font:
-  - file: "gfonts://Roboto"  # Example using Google Fonts
-    id: roboto40
-    size: 40  # Set the font size to 20 pixels
-    bpp: 4
-  - file: "gfonts://Roboto"  # Example using Google Fonts
-    id: roboto24
-    size: 24  # Set the font size to 20 pixels
-    bpp: 4
   - file: "gfonts://Roboto"
     id: roboto28
     size: 28
