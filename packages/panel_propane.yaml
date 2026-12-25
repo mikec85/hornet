@@ -134,7 +134,7 @@ lvgl:
               - label:
                   align: CENTER
                   text: 'Main'
-                  #styles: my_text_style
+                  styles: my_button_style
             on_click:
               - lvgl.page.show: main_page
 
