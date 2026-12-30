@@ -54,35 +54,47 @@ mqtt:
           
     - topic: hornet-nest-3cc06c/alarm_control_panel/acp1/state
       qos: 0
-      payload: "armed_home"
       then:
-        - lvgl.led.update:
-            id: lvgl_led
-            color: 0xFF0000
-        - button.press: red_led
-        - logger.log: "MQTT armed_home"
-    - topic: hornet-nest-3cc06c/alarm_control_panel/acp1/state
-      qos: 0
-      payload: "armed_night"
-      then:
-        - lvgl.led.update:
-            id: lvgl_led
-            color: 0xFF0000
-        - button.press: red_led
-        - logger.log: "MQTT armed_night"
-    - topic: hornet-nest-3cc06c/alarm_control_panel/acp1/state
-      qos: 0
-      payload: "disarmed"
-      then:
-        - lvgl.led.update:
-            id: lvgl_led
-            color: 0x00FF00
-        - button.press: green_led
-        - logger.log: "MQTT disarmed"
-    - topic: hornet-nest-3cc06c/alarm_control_panel/acp1/state
-      qos: 0
-      then:
-        - logger.log: "MQTT EVENT"
+        - lambda: |-
+            ESP_LOGD("mqtt_on_message", "Alarm state payload: %s", x.c_str());
+        - lvgl.label.update:
+            id: lvgl_label2
+            text: !lambda |-
+              return ("Status: " + x);
+        - if:
+            condition:
+              lambda: |-
+                return x == "armed_home" || x == "armed_away" || x == "armed_night" ||
+                       x == "armed_vacation" || x == "armed_custom_bypass" || x == "triggered";
+            then:
+              - lvgl.led.update:
+                  id: lvgl_led
+                  color: 0xFF0000
+              - button.press: red_led
+              - logger.log:
+                  format: "MQTT alarm %s"
+                  args: [ 'x.c_str()' ]
+            else:
+              - if:
+                  condition:
+                    lambda: 'return x == "arming" || x == "pending";'
+                  then:
+                    - lvgl.led.update:
+                        id: lvgl_led
+                        color: 0xFFA500
+                    - logger.log:
+                        format: "MQTT alarm %s"
+                        args: [ 'x.c_str()' ]
+                  else:
+                    - if:
+                        condition:
+                          lambda: 'return x == "disarmed";'
+                        then:
+                          - lvgl.led.update:
+                              id: lvgl_led
+                              color: 0x00FF00
+                          - button.press: green_led
+                          - logger.log: "MQTT disarmed"
     - topic: hornet-nest-3cc06c/chime
       qos: 0
       payload: "Chime"
@@ -111,15 +123,6 @@ mqtt:
         - globals.set: 
             id: glb_system_ready 
             value: "false" 
-    - topic: hornet-nest-3cc06c/alarm_control_panel/acp1/state
-      qos: 0
-      then:
-        - lambda: |-
-            ESP_LOGD("mqtt_on_message", "Received payload: %s", x.c_str());
-        - lvgl.label.update:
-            id: lvgl_label2
-            text: !lambda |-
-              return ("Status: " + x);
     #- topic: hornet-nest-3cc06c/lastzone
     #  qos: 0
     #  then:

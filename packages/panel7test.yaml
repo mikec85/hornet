@@ -37,9 +37,17 @@ touchscreen:
           condition: lvgl.is_paused
           then:
             - logger.log: "LVGL resuming"
-            - lvgl.resume:
-            - lvgl.widget.redraw:
             - light.turn_on: back_light
+            - if:
+                condition:
+                  switch.is_on: switch_antiburn
+                then:
+                  - switch.turn_off: switch_antiburn
+            - if:
+                condition: lvgl.is_paused
+                then:
+                  - lvgl.resume:
+                  - lvgl.widget.redraw:
             
 output:
   - platform: ledc

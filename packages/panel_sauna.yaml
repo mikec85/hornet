@@ -73,20 +73,19 @@ lvgl:
               then:
                 - if:
                     condition:
-                      and:
-                        lambda: 'return id(var_state) == 0;'
-                        #lambda: 'return id(var_evcharging) == "false";'
+                      lambda: 'return id(var_state) == 0;'
                     then:
                       - mqtt.publish:
                           topic: sonoff/sauna/set
                           payload: "{\"state\":true}"
-                - if:
-                    condition:
-                      lambda: 'return id(var_state) == 1;'
-                    then:
-                      - mqtt.publish:
-                          topic: sonoff/sauna/set
-                          payload: "{\"state\":false}"
+                    else:
+                      - if:
+                          condition:
+                            lambda: 'return id(var_state) == 1;'
+                          then:
+                            - mqtt.publish:
+                                topic: sonoff/sauna/set
+                                payload: "{\"state\":false}"
 
         # --- LEFT SIDE: CURRENT TEMPERATURE ---
         
@@ -101,27 +100,46 @@ lvgl:
             # text_align: center # Uncomment if you want the text centered in the 200px box
             text: "Temperature"
 
-        - textarea:
-            id: sauna_txt_fahrenheit
+        - obj:
             x: 80
             y: 280
             width: 200
             height: 80
-            one_line: false
-            text_font: montserrat_28
-            placeholder_text: "-- °F"
+            bg_color: 0xFFFFFF
+            bg_opa: 90%
+            radius: 8
+            border_width: 1
+            border_color: bgblue2
+            pad_all: 0
+            widgets:
+              - label:
+                  id: sauna_txt_fahrenheit
+                  align: CENTER
+                  text_font: montserrat_28
+                  text_color: my_black
+                  text: "-- °F"
 
-        # Autooff Textarea
-        - textarea:
-            id: sauna_txt_autooff
+        # Autooff Display
+        - obj:
+            id: sauna_box_autooff
             x: 80
             y: 380
             width: 200
             height: 80
             hidden: true
-            one_line: false
-            text_font: montserrat_28
-            placeholder_text: "--"
+            bg_color: 0xFFFFFF
+            bg_opa: 90%
+            radius: 8
+            border_width: 1
+            border_color: bgblue2
+            pad_all: 0
+            widgets:
+              - label:
+                  id: sauna_txt_autooff
+                  align: CENTER
+                  text_font: montserrat_28
+                  text_color: my_black
+                  text: "--"
             
         # --- RIGHT SIDE: SETPOINT CONTROLS ---
 
@@ -151,36 +169,59 @@ lvgl:
                   styles: my_text_style 
             on_click:
               then:
-                - logger.log: "Decrease setpoint pressed"
-                - mqtt.publish:
-                    topic: sonoff/sauna/set
-                    payload: !lambda |-
-                      id(var_setpoint2)--;
-                      char buf[50];
-                      sprintf(buf, "{\"setpoint\": %d }", id(var_setpoint2));
-                      return {buf};
+                - if:
+                    condition:
+                      lambda: 'return id(var_setpoint2) > 0;'
+                    then:
+                      - logger.log: "Decrease setpoint pressed"
+                      - mqtt.publish:
+                          topic: sonoff/sauna/set
+                          payload: !lambda |-
+                            int next = std::max(40, id(var_setpoint2) - 1);
+                            id(var_setpoint2) = next;
+                            char buf[50];
+                            snprintf(buf, sizeof(buf), "{\"setpoint\": %d }", next);
+                            return {buf};
 
-        # Setpoint Textarea
-        - textarea:
-            id: sauna_txt_setpoint
+        # Setpoint Display (°C)
+        - obj:
             x: 520
             y: 280
             width: 120
             height: 80
-            one_line: false
-            text_font: montserrat_28
-            placeholder_text: "-- °C"
+            bg_color: 0xFFFFFF
+            bg_opa: 90%
+            radius: 8
+            border_width: 1
+            border_color: bgblue2
+            pad_all: 0
+            widgets:
+              - label:
+                  id: sauna_txt_setpoint
+                  align: CENTER
+                  text_font: montserrat_28
+                  text_color: my_black
+                  text: "-- °C"
 
-        # Setpoint Textarea
-        - textarea:
-            id: sauna_txt_setpoint_f
+        # Setpoint Display (°F)
+        - obj:
             x: 520
             y: 380
             width: 120
             height: 80
-            one_line: false
-            text_font: montserrat_28
-            placeholder_text: "-- °F"
+            bg_color: 0xFFFFFF
+            bg_opa: 90%
+            radius: 8
+            border_width: 1
+            border_color: bgblue2
+            pad_all: 0
+            widgets:
+              - label:
+                  id: sauna_txt_setpoint_f
+                  align: CENTER
+                  text_font: montserrat_28
+                  text_color: my_black
+                  text: "-- °F"
 
 
         # Increase (+) Button
@@ -198,11 +239,16 @@ lvgl:
                   styles: my_text_style 
             on_click:
               then:
-                - logger.log: "Increase setpoint pressed"
-                - mqtt.publish:
-                    topic: sonoff/sauna/set
-                    payload: !lambda |-
-                      id(var_setpoint2)++;
-                      char buf[50];
-                      sprintf(buf, "{\"setpoint\": %d }", id(var_setpoint2));
-                      return {buf};
+                - if:
+                    condition:
+                      lambda: 'return id(var_setpoint2) > 0;'
+                    then:
+                      - logger.log: "Increase setpoint pressed"
+                      - mqtt.publish:
+                          topic: sonoff/sauna/set
+                          payload: !lambda |-
+                            int next = std::min(100, id(var_setpoint2) + 1);
+                            id(var_setpoint2) = next;
+                            char buf[50];
+                            snprintf(buf, sizeof(buf), "{\"setpoint\": %d }", next);
+                            return {buf};

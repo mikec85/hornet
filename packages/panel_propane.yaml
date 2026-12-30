@@ -1,10 +1,5 @@
 font:
   - file: "gfonts://Roboto"
-    id: roboto28
-    size: 28
-    bpp: 4
-    glyphs: '!"%()+,-./0123456789:;?ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz °'
-  - file: "gfonts://Roboto"
     id: roboto64
     size: 64
     bpp: 4

@@ -12,7 +12,7 @@ script:
                     lvgl.is_paused:
                 then:
                   - component.update: driveway_image
-            - delay: 2s
+            - delay: 3s
 
   - id: refresh_frontdoor_loop
     mode: restart
@@ -27,7 +27,7 @@ script:
                     lvgl.is_paused:
                 then:
                   - component.update: frontdoor_image
-            - delay: 2s
+            - delay: 3s
               
 button:
 
@@ -104,28 +104,27 @@ lvgl:
       widgets:              
         - image:
             id: driveway_img
-            x: 0
-            y: 0 
+            x: 160
+            y: 60
             src: driveway_image
         - button:
             id: front_door_btn
-            x: 600
-            y: 0
-            width: 200
+            x: 0
+            y: 20
+            width: 160
             height: 60
             #checkable: true
             widgets:
               - label:
                   align: CENTER
                   text: 'FrontDoor'
-                  styles: my_button_style 
+                  styles: my_text_style
             on_click:
-              - component.update: frontdoor_image
               - lvgl.page.show: frontdoor_page
         - button:
             id: to_main_btn3
             x: 0
-            y: 0
+            y: 100
             width: 160
             height: 60
             #checkable: true
@@ -133,7 +132,7 @@ lvgl:
               - label:
                   align: CENTER
                   text: 'Main'
-                  styles: my_text_style 
+                  styles: my_text_style
             on_click:
               - lvgl.page.show: main_page
 
@@ -164,7 +163,6 @@ lvgl:
                   text: 'Driveway'
                   styles: my_text_style 
             on_click:
-              - component.update: driveway_image
               - lvgl.page.show: driveway_page
         - button:
             id: to_main_btn2

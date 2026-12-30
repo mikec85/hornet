@@ -5,8 +5,6 @@ globals:
     initial_value: 'false'
     
 mqtt:
-  id: mqtt_client
-  broker: mqtt.coffeys.net
   on_message:
     - topic: salt/status
       qos: 0
@@ -26,7 +24,7 @@ mqtt:
         - globals.set: 
             id: salt_level_alert
             value: "false"
-        - logger.log: "Salt Level Low"
+        - logger.log: "Salt Level OK"
         - lvgl.widget.update:
             id: main_page
             bg_color: bgblue

@@ -1,5 +1,5 @@
 time:
-  - platform: sntp
+  - id: !extend sntp_time
     on_time:
       - hours: 2,3,4,5
         minutes: 5
@@ -35,4 +35,9 @@ switch:
           then:
             - lvgl.resume:
             - lvgl.widget.redraw:
+      - if:
+          condition:
+            lambda: 'return !id(back_light).current_values.is_on();'
+          then:
+            - lvgl.pause:
 

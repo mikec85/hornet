@@ -14,7 +14,7 @@ number:
       #- logger.log:
       #    format: "The new variable value is %.1f"
       #    args: [ 'x' ]
-      - lvgl.textarea.update:
+      - lvgl.label.update:
           id: sauna_txt_fahrenheit
           text: !lambda "return to_string((int)round(x)) + \" °F\";"
 
@@ -31,13 +31,12 @@ number:
       #- logger.log:
       #    format: "The new variable value is %.1f"
       #    args: [ 'x' ]
-      - lvgl.textarea.update:
+      - lvgl.label.update:
           id: sauna_txt_setpoint
           text: !lambda "return to_string((int)round(x)) + \" °C\";"
-      - lvgl.textarea.update:
+      - lvgl.label.update:
           id: sauna_txt_setpoint_f
-          text: !lambda "return to_string((int)round(x) * 9/5 + 32) + \" °F\";" 
-          #(0°C × 9/5) + 32
+          text: !lambda "return to_string((int)round(x * 9.0f / 5.0f + 32.0f)) + \" °F\";"
           
   - platform: template
     name: "AutoOff"
@@ -52,10 +51,10 @@ number:
       #- logger.log:
       #    format: "The new variable value is %.1f"
       #    args: [ 'x' ]
-      - lvgl.textarea.update:
+      - lvgl.label.update:
           id: sauna_txt_autooff
           text: !lambda "return to_string((int)round(x)) + \" Minutes\";"
-      - lvgl.widget.show: sauna_txt_autooff
+      - lvgl.widget.show: sauna_box_autooff
       
 globals:
 
@@ -84,8 +83,6 @@ globals:
     
 # MQTT
 mqtt:
-  id: mqtt_client
-  broker: mqtt.coffeys.net
   on_message:
     - topic: evCharger/status
       qos: 0
@@ -103,7 +100,7 @@ mqtt:
       qos: 0
       payload: "Charging"
       then:
-        - logger.log: "MQTT evCharger Standby"
+        - logger.log: "MQTT evCharger Charging"
         - lvgl.label.update:
             id: on_off_charger
             text: "\U000F05F1"
