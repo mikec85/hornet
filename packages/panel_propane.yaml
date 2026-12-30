@@ -1,16 +1,3 @@
-font:
-  - file: "gfonts://Roboto"
-    id: roboto28
-    size: 28
-    bpp: 4
-    glyphs: '!"%()+,-./0123456789:;?ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz °'
-  - file: "gfonts://Roboto"
-    id: roboto64
-    size: 64
-    bpp: 4
-    glyphs: "0123456789.% -"
-
-
 globals:
   - id: propane_level_val
     type: float
@@ -134,7 +121,7 @@ lvgl:
               - label:
                   align: CENTER
                   text: 'Main'
-                  styles: my_button_style
+                  styles: my_text_style
             on_click:
               - lvgl.page.show: main_page
 

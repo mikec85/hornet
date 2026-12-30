@@ -1,8 +1,4 @@
 globals:
-  - id: last_zone_global
-    type: std::string
-    restore_value: no
-    initial_value: ''
   - id: bigdoor_loop
     type: bool
     restore_value: no
@@ -11,78 +7,158 @@ globals:
     type: bool
     restore_value: no
     initial_value: 'false'
-  - id: glb_system_ready
+  - id: garage_tts_ready
     type: bool
     restore_value: no
     initial_value: 'false'
-    
+  - id: frontdoor_open
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+
+switch:
+  - platform: template
+    id: garage_door_tts_enabled
+    name: "Garage Door TTS"
+    icon: "mdi:bullhorn"
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+  - platform: template
+    id: front_door_tts_enabled
+    name: "Front Door TTS"
+    icon: "mdi:door-open"
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+
+script:
+  - id: garage_tts_arm_delay
+    mode: restart
+    then:
+      - delay: 5s
+      - globals.set:
+          id: garage_tts_ready
+          value: 'true'
+
 # MQTT
 mqtt:
-  id: mqtt_client
-  broker: mqtt.coffeys.net
+  on_connect:
+    - globals.set:
+        id: garage_tts_ready
+        value: 'false'
+    - script.execute: garage_tts_arm_delay
+  on_disconnect:
+    - script.stop: garage_tts_arm_delay
+    - globals.set:
+        id: garage_tts_ready
+        value: 'false'
   on_message:
     - topic: hornet-nest-3cc06c/binary_sensor/21_garagedoorbg/state
       qos: 0
       payload: "ON"
       then:
-        - globals.set: 
-            id: bigdoor_loop 
+        - if:
+            condition:
+              lambda: 'return id(garage_tts_ready) && id(garage_door_tts_enabled).state && !id(bigdoor_loop);'
+            then:
+              - script.execute:
+                  id: speak_tts
+                  message: "Big garage door opening."
+        - globals.set:
+            id: bigdoor_loop
             value: "true"
         - script.execute: flash_led
     - topic: hornet-nest-3cc06c/binary_sensor/21_garagedoorbg/state
       qos: 0
       payload: "OFF"
       then:
-        - globals.set: 
-            id: bigdoor_loop 
+        - if:
+            condition:
+              lambda: 'return id(garage_tts_ready) && id(garage_door_tts_enabled).state && id(bigdoor_loop);'
+            then:
+              - script.execute:
+                  id: speak_tts
+                  message: "Big garage door Closed"
+        - globals.set:
+            id: bigdoor_loop
             value: "false"
     - topic: hornet-nest-3cc06c/binary_sensor/22_garagedoorsm/state
       qos: 0
       payload: "ON"
       then:
-        - globals.set: 
-            id: smalldoor_loop 
+        - if:
+            condition:
+              lambda: 'return id(garage_tts_ready) && id(garage_door_tts_enabled).state && !id(smalldoor_loop);'
+            then:
+              - script.execute:
+                  id: speak_tts
+                  message: "Small garage door opening."
+        - globals.set:
+            id: smalldoor_loop
             value: "true"
         - script.execute: flash_led
     - topic: hornet-nest-3cc06c/binary_sensor/22_garagedoorsm/state
       qos: 0
       payload: "OFF"
       then:
-        - globals.set: 
-            id: smalldoor_loop 
+        - if:
+            condition:
+              lambda: 'return id(garage_tts_ready) && id(garage_door_tts_enabled).state && id(smalldoor_loop);'
+            then:
+              - script.execute:
+                  id: speak_tts
+                  message: "Small garage door Closed."
+        - globals.set:
+            id: smalldoor_loop
+            value: "false"
+    - topic: hornet-nest-3cc06c/binary_sensor/19_frontdoor/state
+      qos: 0
+      payload: "ON"
+      then:
+        - if:
+            condition:
+              lambda: 'return id(garage_tts_ready) && id(front_door_tts_enabled).state && !id(frontdoor_open);'
+            then:
+              - script.execute:
+                  id: speak_tts
+                  message: "Front door opened."
+        - globals.set:
+            id: frontdoor_open
+            value: "true"
+    - topic: hornet-nest-3cc06c/binary_sensor/19_frontdoor/state
+      qos: 0
+      payload: "OFF"
+      then:
+        - globals.set:
+            id: frontdoor_open
             value: "false"
           
     - topic: hornet-nest-3cc06c/alarm_control_panel/acp1/state
       qos: 0
-      payload: "armed_home"
       then:
-        - lvgl.led.update:
-            id: lvgl_led
-            color: 0xFF0000
-        - button.press: red_led
-        - logger.log: "MQTT armed_home"
-    - topic: hornet-nest-3cc06c/alarm_control_panel/acp1/state
-      qos: 0
-      payload: "armed_night"
-      then:
-        - lvgl.led.update:
-            id: lvgl_led
-            color: 0xFF0000
-        - button.press: red_led
-        - logger.log: "MQTT armed_night"
-    - topic: hornet-nest-3cc06c/alarm_control_panel/acp1/state
-      qos: 0
-      payload: "disarmed"
-      then:
-        - lvgl.led.update:
-            id: lvgl_led
-            color: 0x00FF00
-        - button.press: green_led
-        - logger.log: "MQTT disarmed"
-    - topic: hornet-nest-3cc06c/alarm_control_panel/acp1/state
-      qos: 0
-      then:
-        - logger.log: "MQTT EVENT"
+        - logger.log:
+            format: "MQTT alarm state: %s"
+            args: ['x.c_str()']
+        - lvgl.label.update:
+            id: lvgl_label2
+            text: !lambda |-
+              return ("Status: " + x);
+        - if:
+            condition:
+              lambda: 'return x == "armed_home" || x == "armed_night";'
+            then:
+              - lvgl.led.update:
+                  id: lvgl_led
+                  color: 0xFF0000
+              - button.press: red_led
+            else:
+              - if:
+                  condition:
+                    lambda: 'return x == "disarmed";'
+                  then:
+                    - lvgl.led.update:
+                        id: lvgl_led
+                        color: 0x00FF00
+                    - button.press: green_led
     - topic: hornet-nest-3cc06c/chime
       qos: 0
       payload: "Chime"
@@ -98,9 +174,6 @@ mqtt:
         - lvgl.label.update:
             id: lvgl_label3
             text: "System Ready"
-        - globals.set: 
-            id: glb_system_ready 
-            value: "true"    
     - topic: hornet-nest-3cc06c/on_ready
       qos: 0
       payload: "false"
@@ -108,33 +181,3 @@ mqtt:
         - lvgl.label.update:
             id: lvgl_label3
             text: "System Not Ready"
-        - globals.set: 
-            id: glb_system_ready 
-            value: "false" 
-    - topic: hornet-nest-3cc06c/alarm_control_panel/acp1/state
-      qos: 0
-      then:
-        - lambda: |-
-            ESP_LOGD("mqtt_on_message", "Received payload: %s", x.c_str());
-        - lvgl.label.update:
-            id: lvgl_label2
-            text: !lambda |-
-              return ("Status: " + x);
-    #- topic: hornet-nest-3cc06c/lastzone
-    #  qos: 0
-    #  then:
-    #    - lambda: |-
-    #        ESP_LOGD("mqtt_on_message", "Received payload: %s", x);
-    #    - lvgl.label.update:
-    #        id: lvgl_label3
-    #        text: !lambda |-
-    #          return ("Last Zone Change: " + x);
-    - topic: hornet-nest-3cc06c/lastzone
-      qos: 0
-      then:
-        - lambda: |-
-            ESP_LOGD("mqtt_on_message", "Received payload: %s", x.c_str());
-        - globals.set:
-            id: last_zone_global
-            value: !lambda |-
-              return ("" + x);

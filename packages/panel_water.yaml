@@ -1,0 +1,344 @@
+globals:
+  - id: water_valve_state
+    type: int
+    restore_value: no
+    initial_value: '-1'
+  - id: water_leak_state
+    type: int
+    restore_value: no
+    initial_value: '0'
+  - id: water_pmode
+    type: std::string
+    restore_value: no
+    initial_value: '"--"'
+
+mqtt:
+  on_json_message:
+    - topic: drop_connect/${drop_hub_id}/data/255
+      qos: 0
+      then:
+        - lambda: |-
+            static char buf[48];
+            if (x["curFlow"].is<float>()) {
+              float flow = x["curFlow"].as<float>();
+              snprintf(buf, sizeof(buf), "%.1f GPM", flow);
+              lv_label_set_text(id(water_flow_label), buf);
+            }
+            if (x["peakFlow"].is<float>()) {
+              float peak = x["peakFlow"].as<float>();
+              snprintf(buf, sizeof(buf), "Peak: %.1f GPM", peak);
+              lv_label_set_text(id(water_peak_label), buf);
+            }
+            if (x["usedToday"].is<float>()) {
+              float used = x["usedToday"].as<float>();
+              snprintf(buf, sizeof(buf), "%.1f gal", used);
+              lv_label_set_text(id(water_used_label), buf);
+            }
+            if (x["avgUsed"].is<float>()) {
+              float avg = x["avgUsed"].as<float>();
+              snprintf(buf, sizeof(buf), "Avg: %.0f gal", avg);
+              lv_label_set_text(id(water_avg_label), buf);
+            }
+            if (x["water"].is<int>()) {
+              id(water_valve_state) = x["water"].as<int>();
+            }
+            if (x["leak"].is<int>()) {
+              id(water_leak_state) = x["leak"].as<int>();
+            }
+            if (x["pMode"].is<const char *>()) {
+              id(water_pmode) = x["pMode"].as<const char *>();
+            }
+        - if:
+            condition:
+              lambda: 'return id(water_valve_state) == 1;'
+            then:
+              - lvgl.widget.update:
+                  id: water_status_badge
+                  bg_color: 0x1E8E3E
+              - lvgl.label.update:
+                  id: water_status_label
+                  text: "WATER ON"
+            else:
+              - if:
+                  condition:
+                    lambda: 'return id(water_valve_state) == 0;'
+                  then:
+                    - lvgl.widget.update:
+                        id: water_status_badge
+                        bg_color: 0xC62828
+                    - lvgl.label.update:
+                        id: water_status_label
+                        text: "WATER OFF"
+        - if:
+            condition:
+              lambda: 'return id(water_leak_state) != 0;'
+            then:
+              - lvgl.label.update:
+                  id: water_leak_mode_label
+                  text: "LEAK DETECTED!"
+                  text_color: my_red
+            else:
+              - lvgl.label.update:
+                  id: water_leak_mode_label
+                  text_color: lightblue2
+                  text: !lambda |-
+                    return std::string("Mode: ") + id(water_pmode) + " | Leak: OK";
+
+    - topic: drop_connect/${drop_hub_id}/data/0
+      qos: 0
+      then:
+        - lambda: |-
+            static char buf[32];
+            if (x["capacity"].is<float>()) {
+              float cap = x["capacity"].as<float>();
+              snprintf(buf, sizeof(buf), "%.0f gal", cap);
+              lv_label_set_text(id(water_capacity_label), buf);
+            }
+            if (x["resInUse"].is<int>()) {
+              int res = x["resInUse"].as<int>();
+              if (res == 1) {
+                lv_label_set_text(id(water_reserve_label), "Reserve: In Use");
+                lv_obj_set_style_text_color(id(water_reserve_label), lv_color_hex(0xFF8000), LV_PART_MAIN);
+              } else {
+                lv_label_set_text(id(water_reserve_label), "Reserve: Standby");
+                lv_obj_set_style_text_color(id(water_reserve_label), lv_color_hex(0x97BBBF), LV_PART_MAIN);
+              }
+            }
+
+    - topic: drop_connect/${drop_hub_id}/data/8
+      qos: 0
+      then:
+        - lambda: |-
+            if (x["salt"].is<int>()) {
+              int salt = x["salt"].as<int>();
+              if (salt == 0) {
+                lv_label_set_text(id(water_salt_label), "Salt: OK");
+                lv_obj_set_style_text_color(id(water_salt_label), lv_color_hex(0x00FF00), LV_PART_MAIN);
+              } else {
+                lv_label_set_text(id(water_salt_label), "Salt: LOW!");
+                lv_obj_set_style_text_color(id(water_salt_label), lv_color_hex(0xFF0000), LV_PART_MAIN);
+              }
+            }
+
+button:
+  - platform: template
+    name: "Water Page"
+    on_press:
+      - lvgl.page.show: water_page
+
+lvgl:
+  style_definitions:
+    - id: water_card_style
+      bg_color: bgblue2
+      radius: 12
+      border_width: 1
+      border_color: lightblue2
+      border_opa: 40%
+      pad_all: 0
+
+  pages:
+    - id: water_page
+      bg_color: bgblue
+      on_load:
+        - script.execute: return_to_main_timer
+      on_unload:
+        - script.stop: return_to_main_timer
+      widgets:
+        - button:
+            id: to_main_btn_water
+            x: 20
+            y: 20
+            width: 160
+            height: 60
+            widgets:
+              - label:
+                  align: CENTER
+                  text: 'Main'
+                  styles: my_text_style
+            on_click:
+              - lvgl.page.show: main_page
+
+        - label:
+            id: water_title_label
+            x: 190
+            y: 28
+            width: 410
+            text_align: CENTER
+            text: "Water Softener"
+            text_font: roboto40
+            text_color: my_white
+
+        - obj:
+            id: water_status_badge
+            x: 610
+            y: 20
+            width: 170
+            height: 60
+            radius: 10
+            bg_color: my_gray
+            border_width: 0
+            pad_all: 0
+            widgets:
+              - label:
+                  id: water_status_label
+                  align: CENTER
+                  text: "WATER --"
+                  text_font: roboto24
+                  text_color: my_white
+
+        # Card 1: Current Flow
+        - obj:
+            x: 20
+            y: 105
+            width: 370
+            height: 125
+            styles: water_card_style
+            widgets:
+              - label:
+                  align: TOP_MID
+                  y: 10
+                  text: "Current Flow"
+                  text_font: roboto24
+                  text_color: lightblue2
+              - label:
+                  id: water_flow_label
+                  align: CENTER
+                  y: 2
+                  text: "-- GPM"
+                  text_font: roboto40
+                  text_color: my_white
+              - label:
+                  id: water_peak_label
+                  align: BOTTOM_MID
+                  y: -10
+                  text: "Peak: -- GPM"
+                  text_font: roboto24
+                  text_color: lightblue2
+
+        # Card 2: Used Today
+        - obj:
+            x: 410
+            y: 105
+            width: 370
+            height: 125
+            styles: water_card_style
+            widgets:
+              - label:
+                  align: TOP_MID
+                  y: 10
+                  text: "Used Today"
+                  text_font: roboto24
+                  text_color: lightblue2
+              - label:
+                  id: water_used_label
+                  align: CENTER
+                  y: 2
+                  text: "-- gal"
+                  text_font: roboto40
+                  text_color: my_white
+              - label:
+                  id: water_avg_label
+                  align: BOTTOM_MID
+                  y: -10
+                  text: "Avg: -- gal"
+                  text_font: roboto24
+                  text_color: lightblue2
+
+        # Card 3: Softener Capacity
+        - obj:
+            x: 20
+            y: 245
+            width: 370
+            height: 125
+            styles: water_card_style
+            widgets:
+              - label:
+                  align: TOP_MID
+                  y: 10
+                  text: "Softener Capacity"
+                  text_font: roboto24
+                  text_color: lightblue2
+              - label:
+                  id: water_capacity_label
+                  align: CENTER
+                  y: 2
+                  text: "-- gal"
+                  text_font: roboto40
+                  text_color: my_white
+              - label:
+                  id: water_reserve_label
+                  align: BOTTOM_MID
+                  y: -10
+                  text: "Reserve: --"
+                  text_font: roboto24
+                  text_color: lightblue2
+
+        # Card 4: System Status
+        - obj:
+            x: 410
+            y: 245
+            width: 370
+            height: 125
+            styles: water_card_style
+            widgets:
+              - label:
+                  align: TOP_MID
+                  y: 10
+                  text: "System Status"
+                  text_font: roboto24
+                  text_color: lightblue2
+              - label:
+                  id: water_salt_label
+                  align: CENTER
+                  y: 2
+                  text: "Salt: --"
+                  text_font: roboto28
+                  text_color: my_white
+              - label:
+                  id: water_leak_mode_label
+                  align: BOTTOM_MID
+                  y: -10
+                  text: "Mode: -- | Leak: --"
+                  text_font: roboto24
+                  text_color: lightblue2
+
+        # Bottom explicit Water ON / OFF controls
+        - button:
+            id: water_on_btn
+            x: 20
+            y: 390
+            width: 370
+            height: 75
+            bg_color: 0x1E8E3E
+            radius: 10
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "TURN WATER ON"
+                  text_font: roboto28
+                  text_color: my_white
+            on_click:
+              - logger.log: "DROP command: water ON"
+              - mqtt.publish:
+                  topic: drop_connect/${drop_hub_id}/cmd/255
+                  payload: '{"water":1}'
+
+        - button:
+            id: water_off_btn
+            x: 410
+            y: 390
+            width: 370
+            height: 75
+            bg_color: 0xC62828
+            radius: 10
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "TURN WATER OFF"
+                  text_font: roboto28
+                  text_color: my_white
+            on_click:
+              - logger.log: "DROP command: water OFF"
+              - mqtt.publish:
+                  topic: drop_connect/${drop_hub_id}/cmd/255
+                  payload: '{"water":0}'

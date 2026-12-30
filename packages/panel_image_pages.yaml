@@ -1,3 +1,4 @@
+
 script:
   - id: refresh_driveway_loop
     mode: restart
@@ -28,7 +29,7 @@ script:
                 then:
                   - component.update: frontdoor_image
             - delay: 2s
-              
+
 button:
 
   - platform: template
@@ -59,29 +60,25 @@ button:
 #online_image:
 image:
   - platform: online_image
-    url:  ${url_driveway} # Dynamic picture 
+    url: !secret url_driveway # Dynamic picture
     id: driveway_image
     type: RGB565
     format: JPEG
     transparency: opaque
-    #resize: 800x480
-    #update_interval: 10s
     on_download_finished:
-      - logger.log: "Download concluded waiting LVGL display." # Only for test if donwload is running.
+      - logger.log: "Download concluded waiting LVGL display." # Only for test if download is running.
       - lvgl.image.update:
           id: driveway_img
           src: driveway_image
 
   - platform: online_image
-    url: ${url_frontdoor} # Dynamic picture 
+    url: !secret url_frontdoor # Dynamic picture
     id: frontdoor_image
     type: RGB565
     format: JPEG
     transparency: opaque
-    #resize: 800x480
-    #update_interval: 10s
     on_download_finished:
-      - logger.log: "Download concluded waiting LVGL display." # Only for test if donwload is running.
+      - logger.log: "Download concluded waiting LVGL display." # Only for test if download is running.
       - lvgl.image.update:
           id: frontdoor_img
           src: frontdoor_image
@@ -120,7 +117,6 @@ lvgl:
                   text: 'FrontDoor'
                   styles: my_button_style 
             on_click:
-              - component.update: frontdoor_image
               - lvgl.page.show: frontdoor_page
         - button:
             id: to_main_btn3
@@ -164,7 +160,6 @@ lvgl:
                   text: 'Driveway'
                   styles: my_text_style 
             on_click:
-              - component.update: driveway_image
               - lvgl.page.show: driveway_page
         - button:
             id: to_main_btn2
