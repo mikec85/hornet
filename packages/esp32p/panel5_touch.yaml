@@ -5,7 +5,9 @@ touchscreen:
   display: main_display
   #interrupt_pin: 19
   i2c_id: bus_a
-  reset_pin: 36
+  reset_pin:
+    number: GPIO36
+    ignore_strapping_warning: true
   interrupt_pin: 42
   update_interval: 50ms
   transform:

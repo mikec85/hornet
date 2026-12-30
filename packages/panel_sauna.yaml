@@ -73,17 +73,12 @@ lvgl:
               then:
                 - if:
                     condition:
-                      and:
-                        lambda: 'return id(var_state) == 0;'
-                        #lambda: 'return id(var_evcharging) == "false";'
+                      lambda: 'return id(var_state) == 0;'
                     then:
                       - mqtt.publish:
                           topic: sonoff/sauna/set
                           payload: "{\"state\":true}"
-                - if:
-                    condition:
-                      lambda: 'return id(var_state) == 1;'
-                    then:
+                    else:
                       - mqtt.publish:
                           topic: sonoff/sauna/set
                           payload: "{\"state\":false}"
@@ -97,7 +92,7 @@ lvgl:
             width: 200
             height: 40
             text_color: my_white 
-            text_font: montserrat_28
+            text_font: roboto28
             # text_align: center # Uncomment if you want the text centered in the 200px box
             text: "Temperature"
 
@@ -108,7 +103,7 @@ lvgl:
             width: 200
             height: 80
             one_line: false
-            text_font: montserrat_28
+            text_font: roboto28
             placeholder_text: "-- °F"
 
         # Autooff Textarea
@@ -120,7 +115,7 @@ lvgl:
             height: 80
             hidden: true
             one_line: false
-            text_font: montserrat_28
+            text_font: roboto28
             placeholder_text: "--"
             
         # --- RIGHT SIDE: SETPOINT CONTROLS ---
@@ -132,7 +127,7 @@ lvgl:
             width: 320 # Exactly spans the 3 widgets below (420 to 740)
             height: 40
             text_color: my_white 
-            text_font: montserrat_28
+            text_font: roboto28
             # text_align: center # Uncomment if you want the text centered in the 320px box
             text: "Set Point"
 
@@ -147,7 +142,7 @@ lvgl:
               - label:
                   align: CENTER
                   text: "-"
-                  text_font: montserrat_28
+                  text_font: roboto28
                   styles: my_text_style 
             on_click:
               then:
@@ -168,7 +163,7 @@ lvgl:
             width: 120
             height: 80
             one_line: false
-            text_font: montserrat_28
+            text_font: roboto28
             placeholder_text: "-- °C"
 
         # Setpoint Textarea
@@ -179,7 +174,7 @@ lvgl:
             width: 120
             height: 80
             one_line: false
-            text_font: montserrat_28
+            text_font: roboto28
             placeholder_text: "-- °F"
 
 
@@ -194,7 +189,7 @@ lvgl:
               - label:
                   align: CENTER
                   text: "+"
-                  text_font: montserrat_28
+                  text_font: roboto28
                   styles: my_text_style 
             on_click:
               then:

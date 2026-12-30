@@ -26,6 +26,16 @@ font:
     id: roboto24
     size: 24  # Set the font size to 20 pixels
     bpp: 4
+  - file: "gfonts://Roboto"
+    id: roboto28
+    size: 28
+    bpp: 4
+    glyphs: '!"%()+,-./0123456789:;?ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz °'
+  - file: "gfonts://Roboto"
+    id: roboto64
+    size: 64
+    bpp: 4
+    glyphs: "0123456789.% -"
     
 color:
   - id: my_red
@@ -92,6 +102,12 @@ lvgl:
       # Other style properties like text color, alignment, etc. can be added here
       #text_color: 0x000000 
       align: center
+    - id: main_btn_style
+      bg_color: my_blue
+      shadow_color: 0
+      shadow_opa: 50%
+      shadow_width: 10
+      shadow_spread: 3
   on_idle:
     timeout: !lambda "return (id(display_timeout).state * 1000);"
     then:
@@ -202,21 +218,15 @@ lvgl:
               y: 80
               width: 240
               height: 90
-              bg_color: my_blue
-              shadow_color: 0
-              shadow_opa: 50%
-              shadow_width: 10
-              shadow_spread: 3
-              #checkable: true
+              styles: main_btn_style
               widgets:
                 - label:
                     align: CENTER
                     text: 'ARM HOME'
-                    styles: my_button_style 
+                    styles: my_button_style
               on_click:
-                #- http_request.get: http://192.168.1.111/alarm_control_panel/acp1/arm_home
                 - mqtt.publish:
-                    topic: !lambda 'return id(mqtt_panel_global_string);'
+                    topic: ${mqtt_alarm_command_topic}
                     payload: "arm_home"
         - button:
               id: arm_away_btn
@@ -224,21 +234,15 @@ lvgl:
               y: 185
               width: 240
               height: 90
-              bg_color: my_blue
-              shadow_color: 0
-              shadow_opa: 50%
-              shadow_width: 10
-              shadow_spread: 3
-              #checkable: true
+              styles: main_btn_style
               widgets:
                 - label:
                     align: CENTER
                     text: 'ARM AWAY'
-                    styles: my_button_style 
+                    styles: my_button_style
               on_click:
-                #- http_request.get: http://192.168.1.111/alarm_control_panel/acp1/arm_away
                 - mqtt.publish:
-                    topic: !lambda 'return id(mqtt_panel_global_string);'
+                    topic: ${mqtt_alarm_command_topic}
                     payload: "arm_away"
         - button:
               id: arm_night_btn
@@ -246,42 +250,46 @@ lvgl:
               y: 290
               width: 240
               height: 90
-              bg_color: my_blue
-              shadow_color: 0
-              shadow_opa: 50%
-              shadow_width: 10
-              shadow_spread: 3
-              #checkable: true
+              styles: main_btn_style
               widgets:
                 - label:
                     align: CENTER
                     text: 'ARM NIGHT'
-                    styles: my_button_style 
+                    styles: my_button_style
               on_click:
-                #- http_request.get: http://192.168.1.111/alarm_control_panel/acp1/arm_night
                 - mqtt.publish:
-                    topic: !lambda 'return id(mqtt_panel_global_string);'
+                    topic: ${mqtt_alarm_command_topic}
                     payload: "arm_night"
         - button:
               id: camera_page
               x: 455
               y: 390
-              width: 240
+              width: 135
               height: 90
-              bg_color: my_blue
-              shadow_color: 0
-              shadow_opa: 50%
-              shadow_width: 10
-              shadow_spread: 3
-              #checkable: true
+              styles: main_btn_style
               widgets:
                 - label:
                     align: CENTER
                     text: 'CAMERA'
-                    styles: my_button_style 
+                    styles: my_text_style
               on_click:
-                - component.update: frontdoor_image
                 - lvgl.page.show: frontdoor_page
+
+        - button:
+              id: water_pg
+              x: 593
+              y: 390
+              width: 102
+              height: 90
+              styles: main_btn_style
+              widgets:
+                - label:
+                    align: CENTER
+                    text: 'Water'
+                    styles: my_text_style
+              on_click:
+                - logger.log: "Water Page"
+                - lvgl.page.show: water_page
 
         - button:
               id: door_bg
@@ -289,17 +297,12 @@ lvgl:
               y: 80
               width: 100
               height: 90
-              bg_color: my_blue
-              shadow_color: 0
-              shadow_opa: 50%
-              shadow_width: 10
-              shadow_spread: 3
-              #checkable: true
+              styles: main_btn_style
               widgets:
                 - label:
                     align: CENTER
                     text: 'BG'
-                    styles: my_button_style 
+                    styles: my_button_style
               on_click:
                 - logger.log: "Open"
                 - mqtt.publish:
@@ -311,43 +314,49 @@ lvgl:
               y: 185
               width: 100
               height: 90
-              bg_color: my_blue
-              shadow_color: 0
-              shadow_opa: 50%
-              shadow_width: 10
-              shadow_spread: 3
-              #checkable: true
+              styles: main_btn_style
               widgets:
                 - label:
                     align: CENTER
                     text: 'SM'
-                    styles: my_button_style 
+                    styles: my_button_style
               on_click:
                 - logger.log: "Open"
                 - mqtt.publish:
                     topic: hornet-nest-3cc06c/button/operate_garage_door_small/command
                     payload: "PRESS"
-                    
+
         - button:
               id: sauna_pg
               x: 698
               y: 290
               width: 100
               height: 90
-              bg_color: my_blue
-              shadow_color: 0
-              shadow_opa: 50%
-              shadow_width: 10
-              shadow_spread: 3
-              #checkable: true
+              styles: main_btn_style
               widgets:
                 - label:
                     align: CENTER
                     text: 'Sauna'
-                    styles: my_button_style 
+                    styles: my_button_style
               on_click:
-                - logger.log: "Suana Page"
+                - logger.log: "Sauna Page"
                 - lvgl.page.show: sauna_page
+
+        - button:
+              id: propane_pg
+              x: 698
+              y: 390
+              width: 100
+              height: 90
+              styles: main_btn_style
+              widgets:
+                - label:
+                    align: CENTER
+                    text: 'Propane'
+                    styles: my_text_style
+              on_click:
+                - logger.log: "Propane Page"
+                - lvgl.page.show: propane_page
                     
         - obj:
              width: 320
@@ -392,7 +401,7 @@ lvgl:
                - label:
                    id: lvgl_label2
                    align: CENTER
-                   text: "Test2"
+                   text: "Status: --"
                    text_align: CENTER
                    styles: my_text_style
                 
@@ -421,19 +430,14 @@ key_collector:
                 id: lvgl_label
                 text: "Code:"
     on_result:
-      - if:
-          condition:
-            lambda: return (0 == x.compare(std::string{"1234"}));
-          then:
-            - logger.log: "Test 1234"
       - lambda: |-
           id(my_code_int) = x.c_str();
           ESP_LOGD("main", "Global string updated to: %s", id(my_code_int).c_str());
       - mqtt.publish_json:
-          topic: !lambda 'return id(disarm_mqtt_global_string);'
+          topic: ${mqtt_alarm_disarm_topic}
           payload: |-
-            root["data"] = id(my_code_int);      
-      - logger.log: "Sent HTTP"
+            root["data"] = id(my_code_int);
+      - logger.log: "Sent disarm code via MQTT"
       - logger.log:
           format: "input result: '%s', started by '%c', ended by '%c'"
           args: [ 'x.c_str()', "(start == 0 ? '~' : start)", "(end == 0 ? '~' : end)" ]
